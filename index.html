@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalCard BD | Virtual Cards &amp; Instant Dollar Top-Up</title>
+    <style>
+        :root {
+            --bg-main: #090d16;
+            --bg-card: #121826;
+            --bg-input: #0d121d;
+            --border-color: #232d42;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --emerald: #10b981;
+            --emerald-hover: #059669;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-white: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-white);
+            line-height: 1.5;
+            overflow-x: hidden;
+            padding-bottom: 90px;
+        }
+
+        /* Interactive Click Feedback */
+        button, .clickable {
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active, .clickable:active {
+            transform: scale(0.97);
+        }
+
+        /* Top Ticker Bar */
+        .top-bar {
+            background: linear-gradient(90deg, #1e3a8a, #312e81, #4c1d95);
+            padding: 8px 16px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .top-bar a {
+            color: #6ee7b7;
+            text-decoration: underline;
+        }
+
+        /* Header */
+        header {
+            background: rgba(18, 24, 38, 0.96);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 14px 20px;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .header-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-white);
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .brand-title {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-sub {
+            display: block;
+            font-size: 11px;
+            color: #60a5fa;
+            font-weight: 500;
+        }
+
+        .btn-wa-small {
+            background: var(--emerald);
+            color: #fff;
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-wa-small:hover {
+            background: var(--emerald-hover);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 36px 16px 24px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #93c5fd;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            font-size: clamp(25px, 5vw, 40px);
+            font-weight: 800;
+            line-height: 1.2;
+            max-width: 780px;
+            margin: 0 auto 12px;
+        }
+
+        .hero h1 span {
+            color: #60a5fa;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 15px;
+            max-width: 660px;
+            margin: 0 auto 24px;
+        }
+
+        /* Mode Switcher Tabs */
+        .mode-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 6px;
+            border-radius: 16px;
+            max-width: 540px;
+            margin: 0 auto 28px;
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 13px 16px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .mode-tab.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+        }
+
+        /* Section Headings */
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 18px;
+            margin-bottom: 40px;
+        }
+
+        .vcc-box {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .vcc-box.selected-card {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        .vcc-visual {
+            border-radius: 14px;
+            padding: 18px;
+            color: #fff;
+            margin-bottom: 14px;
+        }
+
+        .grad-visa { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+        .grad-mc { background: linear-gradient(135deg, #9a3412, #f59e0b); }
+        .grad-redot { background: linear-gradient(135deg, #881337, #e11d48); }
+        .grad-wise { background: linear-gradient(135deg, #065f46, #10b981); }
+        .grad-ads { background: linear-gradient(135deg, #4c1d95, #8b5cf6); }
+        .grad-binance { background: linear-gradient(135deg, #78350f, #eab308); }
+
+        .vcc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .vcc-badge {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .vcc-num {
+            font-family: monospace;
+            font-size: 16px;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+        }
+
+        .vcc-bottom {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .vcc-name {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .vcc-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .vcc-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .vcc-tag {
+            font-size: 11px;
+            background: #1e2638;
+            color: #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .vcc-footer {
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .vcc-fee {
+            font-size: 13px;
+            color: #6ee7b7;
+            font-weight: 700;
+        }
+
+        .btn-select-card {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-select-card:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Top-up Dollar Systems Panel */
+        .topup-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 900px;
+            margin: 0 auto 36px;
+            display: none;
+        }
+
+        /* Featured Binance Top Priority Banner */
+        .binance-featured-card {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(18, 24, 38, 0.95));
+            border: 2px solid #eab308;
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .binance-featured-card.active {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.28), rgba(24, 32, 50, 0.98));
+            box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.3);
+        }
+
+        .priority-pill {
+            display: inline-block;
+            background: #eab308;
+            color: #090d16;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .dollar-systems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+        }
+
+        .sys-card {
+            padding: 14px;
+            border-radius: 14px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-white);
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sys-card:hover {
+            border-color: #475569;
+        }
+
+        .sys-card.active {
+            border-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.12);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+
+        .sys-card-title {
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sys-card-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Checkout & Calculator Box */
+        .checkout-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .checkout-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .selected-summary-pill {
+            background: rgba(59, 130, 246, 0.16);
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #93c5fd;
+        }
+
+        /* Dollar Amount Selector */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 8px;
+        }
+
+        .usd-presets {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .usd-presets {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .usd-btn {
+            padding: 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .usd-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 11px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+        }
+
+        .form-input.error-border {
+            border-color: var(--danger);
+        }
+
+        .form-input.valid-border {
+            border-color: var(--emerald);
+        }
+
+        /* Live Calculation Box */
+        .calc-banner {
+            background: linear-gradient(135deg, #172554, #1e1b4b);
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .calc-price-main {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .calc-price-usdt {
+            font-size: 15px;
+            font-weight: 700;
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.15);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        /* Payment Method Grid */
+        .pay-methods-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 540px) {
+            .pay-methods-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pay-method-btn {
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-input);
+            color: #fff;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .pay-method-btn.active {
+            border-color: var(--emerald);
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .pay-account-box {
+            background: #0a0f1a;
+            border: 1px dashed #475569;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .account-number-text {
+            font-family: monospace;
+            font-size: 19px;
+            font-weight: 800;
+            color: #fbbf24;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-copy {
+            background: #334155;
+            color: #fff;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-copy:hover {
+            background: #475569;
+        }
+
+        /* Form Two Columns */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .error-text {
+            font-size: 12px;
+            color: #f87171;
+            font-weight: 600;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #2563eb, #4f46e5);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 8px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(90deg, #1d4ed8, #4338ca);
+        }
+
+        /* Floating WhatsApp Button */
+        .floating-wa {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--emerald);
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.45);
+            z-index: 90;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .floating-wa:hover {
+            background: var(--emerald-hover);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: #121826;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            max-width: 490px;
+            width: 100%;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        .pending-badge {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            color: #fbbf24;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .modal-summary {
+            background: #0b0f19;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: left;
+            font-size: 13px;
+            margin: 14px 0;
+            line-height: 1.75;
+        }
+
+        .warning-note {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            font-size: 12px;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .btn-wa-confirm {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            background: var(--emerald);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .btn-wa-confirm:hover {
+            background: var(--emerald-hover);
+        }
+
+        .btn-close-modal {
+            width: 100%;
+            padding: 11px;
+            background: #1e293b;
+            color: #cbd5e1;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Toast Notification */
+        .toast {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            z-index: 10000;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 56px;
+            border-top: 1px solid var(--border-color);
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        footer a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Live Rate Ticker -->
+    <div class="top-bar">
+        <span>🟢 Live Dollar Rate: $1 USD = 125 BDT</span>
+        <span>⚡ Fast Delivery (5-15 Mins)</span>
+        <a href="https://wa.me/8801907213466" target="_blank">WhatsApp Support: 01907213466</a>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-inner">
+            <a href="#" class="brand">
+                <div class="brand-logo">💳</div>
+                <div>
+                    <span class="brand-title">GlobalCard BD</span>
+                    <span class="brand-sub">Virtual Cards &amp; Global Dollar Store</span>
+                </div>
+            </a>
+            <div>
+                <a href="https://wa.me/8801907213466" target="_blank" class="btn-wa-small">
+                    <span>💬 Support: 01907213466</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-badge">🌍 বিশ্বের যেকোনো ভার্চুয়াল কার্ড ও ডলার কেনার বিশ্বস্ত মাধ্যম</div>
+        <h1>Buy Global Virtual Cards &amp; <span>Instant Dollar Top-Up</span></h1>
+        <p>Binance USDT, RedotPay, Payoneer, Wise, PayPal, Skrill/Neteller বা যেকোনো Virtual Visa/Mastercard-এ দ্রুত ডলার লোড নিন অথবা নতুন কার্ড অর্ডার করুন।</p>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="mode-tabs">
+            <button type="button" id="tab-new-card" class="mode-tab active" onclick="window.setOrderMode('new')">
+                💳 Buy New Card
+            </button>
+            <button type="button" id="tab-topup-card" class="mode-tab" onclick="window.setOrderMode('topup')">
+                💵 Top-up Dollar
+            </button>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- SECTION A: BUY NEW VIRTUAL CARDS GRID -->
+        <div id="new-cards-section">
+            <h2 class="section-title">Select Your Virtual Card</h2>
+            <p class="section-subtitle">যেকোনো কার্ড সিলেক্ট করে নিচের ফর্মে ডলারের পরিমাণ ও পেমেন্ট তথ্য দিন</p>
+
+            <div class="cards-grid" id="cards-grid">
+                <!-- Rendered via JS -->
+            </div>
+        </div>
+
+        <!-- SECTION B: TOP-UP DOLLAR SYSTEMS (BINANCE AT TOP PRIORITY) -->
+        <div id="topup-cards-section" class="topup-panel">
+            <h2 class="section-title">Select Dollar Top-Up / Buy System</h2>
+            <p class="section-subtitle">আপনি কোন প্ল্যাটফর্ম বা কার্ডে ডলার নিতে চান তা সিলেক্ট করুন</p>
+
+            <!-- 1. TOP PRIORITY: BINANCE USDT -->
+            <div id="sys-binance" class="binance-featured-card clickable active" onclick="window.selectDollarSystem('binance')">
+                <div>
+                    <span class="priority-pill">⭐ #1 Top Priority • Instant Transfer</span>
+                    <div style="font-size: 19px; font-weight: 800; color: #facc15;">🟡 Binance USDT (Pay ID / TRC20 / BEP20)</div>
+                    <div style="font-size: 13px; color: #cbd5e1; margin-top: 3px;">সরাসরি আপনার Binance Pay ID, UID অথবা USDT ওয়ালেট অ্যাড্রেসে ডলার নিন (Zero Fee)</div>
+                </div>
+                <button type="button" class="btn-select-card" style="background: #eab308; color: #090d16; font-weight: 800;">
+                    ✓ Select Binance
+                </button>
+            </div>
+
+            <!-- 2. ALL OTHER GLOBAL DOLLAR SYSTEMS -->
+            <div class="dollar-systems-grid" id="dollar-systems-grid">
+                <!-- Rendered via JS -->
+            </div>
+        </div>
+
+        <!-- CHECKOUT & CALCULATOR SECTION -->
+        <div id="checkout-section" class="checkout-wrapper">
+            <div class="checkout-header">
+                <div>
+                    <h2 style="font-size: 20px; font-weight: 800;">🛒 Order &amp; Payment Checkout</h2>
+                    <p style="font-size: 13px; color: var(--text-muted);">ডলার সিলেক্ট করে পেমেন্ট সম্পন্ন করুন এবং সঠিক TrxID দিন</p>
+                </div>
+                <div class="selected-summary-pill" id="selected-item-badge">
+                    New Card: USA Virtual Visa Card
+                </div>
+            </div>
+
+            <!-- Step 1: Select Dollar Amount -->
+            <div class="form-group">
+                <label class="form-label">1. Select or Enter Dollar Amount ($ USD)</label>
+                <div class="usd-presets" id="usd-presets">
+                    <button type="button" class="usd-btn" onclick="window.setUsdAmount(5, this)">$5</button>
+                    <button type="button" class="usd-btn active" onclick="window.setUsdAmount(10, this)">$10</button>
+                    <button type="button" class="usd-btn" onclick="window.setUsdAmount(20, this)">$20</button>
+                    <button type="button" class="usd-btn" onclick="window.setUsdAmount(50, this)">$50</button>
+                    <button type="button" class="usd-btn" onclick="window.setUsdAmount(100, this)">$100</button>
+                    <button type="button" class="usd-btn" onclick="window.setUsdAmount(200, this)">$200</button>
+                </div>
+                <input type="number" id="custom-usd-input" class="form-input" value="10" min="5" max="5000" placeholder="Enter custom USD amount (Min $5)" oninput="window.handleCustomUsd(this.value)">
+            </div>
+
+            <!-- Live Price Summary -->
+            <div class="calc-banner">
+                <div>
+                    <span style="font-size: 12px; color: #93c5fd; display: block;" id="calc-breakdown-text">
+                        $10 × 125 BDT + ৳250 Card Fee
+                    </span>
+                    <div class="calc-price-main" id="total-bdt-text">৳ 1,500 BDT</div>
+                </div>
+                <div class="calc-price-usdt" id="total-usdt-text">Or 12.50 USDT</div>
+            </div>
+
+            <!-- Step 2: Select Payment Method -->
+            <div class="form-group">
+                <label class="form-label">2. Select Payment Method (Click to choose)</label>
+                <div class="pay-methods-grid">
+                    <button type="button" class="pay-method-btn active" id="pm-bkash" onclick="window.selectPaymentMethod('bkash')">
+                        <span><strong>bKash</strong> (Personal)</span>
+                        <span style="color: #f472b6; font-weight: 800;">Send Money</span>
+                    </button>
+                    <button type="button" class="pay-method-btn" id="pm-nagad" onclick="window.selectPaymentMethod('nagad')">
+                        <span><strong>Nagad</strong> (Personal)</span>
+                        <span style="color: #fb923c; font-weight: 800;">Send Money</span>
+                    </button>
+                    <button type="button" class="pay-method-btn" id="pm-rocket" onclick="window.selectPaymentMethod('rocket')">
+                        <span><strong>Rocket</strong> (Personal)</span>
+                        <span style="color: #c084fc; font-weight: 800;">Send Money</span>
+                    </button>
+                    <button type="button" class="pay-method-btn" id="pm-binance" onclick="window.selectPaymentMethod('binance')">
+                        <span><strong>Binance Pay</strong></span>
+                        <span style="color: #facc15; font-weight: 800;">Pay ID</span>
+                    </button>
+                </div>
+
+                <!-- Dynamic Account Number + Copy Button -->
+                <div class="pay-account-box">
+                    <div>
+                        <span style="font-size: 12px; color: var(--text-muted); display: block;" id="pay-instruction-label">
+                            bKash Personal Number (Send Money):
+                        </span>
+                        <span class="account-number-text" id="display-account-number">01907213466</span>
+                    </div>
+                    <button type="button" class="btn-copy" id="copy-account-btn" onclick="window.copyAccountNumber()">
+                        📋 Copy Number
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Order Form -->
+            <form id="checkout-form" novalidate>
+                <!-- Dynamic Receiving Account / Delivery Field -->
+                <div class="form-group">
+                    <label class="form-label" for="receiving-account-input" id="receiving-account-label">
+                        Delivery Email / WhatsApp Number (For New Card Details) *
+                    </label>
+                    <input type="text" id="receiving-account-input" class="form-input" placeholder="e.g. yourname@gmail.com or 017XXXXXXXX">
+                    <div class="helper-text" id="receiving-account-hint">নতুন কার্ডের নাম্বার, মেয়াদ ও CVV এই ইমেইল বা হোয়াটসঅ্যাপে পাঠানো হবে।</div>
+                    <div class="error-text" id="err-receiving-account"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="cust-name">Your Full Name *</label>
+                        <input type="text" id="cust-name" class="form-input" placeholder="আপনার পূর্ণ নাম লিখুন">
+                        <div class="error-text" id="err-cust-name"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="cust-contact">Your WhatsApp / Telegram Contact *</label>
+                        <input type="text" id="cust-contact" class="form-input" placeholder="01XXXXXXXXX or @username">
+                        <div class="error-text" id="err-cust-contact"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="sender-number" id="sender-label">Sender bKash Number (11 Digits) *</label>
+                        <input type="text" id="sender-number" class="form-input" placeholder="01XXXXXXXXX" oninput="window.liveValidateSender()">
+                        <div class="error-text" id="err-sender"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="trx-id">Transaction ID (TrxID) *</label>
+                        <input type="text" id="trx-id" class="form-input" style="text-transform: uppercase; font-family: monospace;" placeholder="e.g. BGH72K9L1M" oninput="window.liveValidateTrx()">
+                        <div class="helper-text" id="trx-hint">bKash: ১০ অক্ষরের ইংরেজি বর্ণ ও সংখ্যার মিশ্রণ (যেমন: BGH72K9L1M)</div>
+                        <div class="error-text" id="err-trx"></div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-order-btn" class="btn-submit">
+                    ✅ Verify &amp; Submit Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/8801907213466" target="_blank" class="floating-wa">
+        <span>💬 Live Support</span>
+    </a>
+
+    <!-- Footer -->
+    <footer>
+        <p style="color: #fff; font-weight: 700; font-size: 15px; margin-bottom: 6px;">GlobalCard BD — Trusted Virtual Card &amp; Dollar Top-Up Store</p>
+        <p style="margin-bottom: 8px;">
+            WhatsApp Support Team: <a href="https://wa.me/8801907213466" target="_blank">01907213466</a> |
+            Support Email: <a href="mailto:rh272490@gmail.com">rh272490@gmail.com</a>
+        </p>
+        <p style="font-size: 12px;">&copy; 2026 GlobalCard BD. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Verification Pending Modal -->
+    <div id="verification-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="pending-badge">⏳ Payment Under Verification (Pending)</div>
+            <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">Order ID: <span id="modal-order-id" style="color: #60a5fa;">#GC-0000</span></h3>
+            <p style="font-size: 13px; color: var(--text-muted);">আপনার পেমেন্ট তথ্য যাচাইয়ের জন্য জমা হয়েছে</p>
+
+            <div class="modal-summary" id="modal-summary-content">
+                <!-- Populated via JS -->
+            </div>
+
+            <div class="warning-note">
+                ⚠️ <strong>সতর্কতা:</strong> ভুয়া বা ভুল TrxID প্রদান করলে অর্ডার স্বয়ংক্রিয়ভাবে বাতিল করা হবে। দ্রুত ভেরিফিকেশন ও ডেলিভারির জন্য নিচের বাটনে ক্লিক করে WhatsApp-এ মেসেজ পাঠান।
+            </div>
+
+            <a id="modal-wa-link" href="#" target="_blank" class="btn-wa-confirm">
+                <span>📲 Send Order to WhatsApp (01907213466)</span>
+            </a>
+            <button type="button" class="btn-close-modal" onclick="window.closeModal()">Close Window</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-msg" class="toast">Copied!</div>
+
+    <script>
+        (function() {
+            const RATE_BDT = 125;
+            const USDT_RATE = 1.05;
+
+            const CARDS_DATA = [
+                {
+                    id: 'usa-visa',
+                    name: 'USA Virtual Visa Card',
+                    network: 'VISA',
+                    badge: 'Most Popular',
+                    feeBDT: 250,
+                    feeUSDT: 2.0,
+                    grad: 'grad-visa',
+                    validity: '3 Years • Reloadable',
+                    tags: ['Facebook Ads', 'Google Ads', 'ChatGPT', 'Amazon']
+                },
+                {
+                    id: 'global-mc',
+                    name: 'Global Mastercard',
+                    network: 'MASTERCARD',
+                    badge: 'Best for Ads',
+                    feeBDT: 300,
+                    feeUSDT: 2.5,
+                    grad: 'grad-mc',
+                    validity: '3 Years • Reloadable',
+                    tags: ['TikTok Ads', 'Facebook Ads', 'Netflix', 'AliExpress']
+                },
+                {
+                    id: 'redotpay',
+                    name: 'RedotPay Virtual Card',
+                    network: 'VISA / MC',
+                    badge: 'Crypto Friendly',
+                    feeBDT: 350,
+                    feeUSDT: 3.0,
+                    grad: 'grad-redot',
+                    validity: '3 Years • Instant Load',
+                    tags: ['Apple Pay', 'Google Pay', 'PayPal', 'Global Pay']
+                },
+                {
+                    id: 'wise-vcc',
+                    name: 'Wise Virtual Card',
+                    network: 'VISA',
+                    badge: 'Multi-Currency',
+                    feeBDT: 400,
+                    feeUSDT: 3.2,
+                    grad: 'grad-wise',
+                    validity: '4 Years • Reloadable',
+                    tags: ['Upwork', 'Domain/Hosting', 'AWS', 'International']
+                },
+                {
+                    id: 'netflix-vcc',
+                    name: 'Netflix / Ads Special VCC',
+                    network: 'VISA',
+                    badge: 'Budget VCC',
+                    feeBDT: 150,
+                    feeUSDT: 1.2,
+                    grad: 'grad-ads',
+                    validity: '1 Year • Fast Issue',
+                    tags: ['Netflix', 'YouTube Premium', 'Canva', 'Spotify']
+                },
+                {
+                    id: 'binance-vcc',
+                    name: 'Binance Virtual Card',
+                    network: 'MASTERCARD',
+                    badge: 'Global Use',
+                    feeBDT: 300,
+                    feeUSDT: 2.5,
+                    grad: 'grad-binance',
+                    validity: '3 Years • Reloadable',
+                    tags: ['Crypto Spend', 'Online Shopping', 'SaaS Tools']
+                }
+            ];
+
+            // All Dollar Top-Up Systems (Binance is separate Top Priority card above this grid)
+            const DOLLAR_SYSTEMS = {
+                binance: {
+                    id: 'binance',
+                    name: 'Binance USDT (Pay ID / TRC20 / BEP20)',
+                    sub: 'Instant Crypto Transfer',
+                    inputLabel: 'Binance Pay ID / UID or USDT Wallet Address (TRC20/BEP20) *',
+                    inputPlaceholder: 'e.g. Pay ID: 123456789 or T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb',
+                    inputHint: 'সঠিক Binance Pay ID, UID অথবা TRC20/BEP20 ওয়ালেট অ্যাড্রেস দিন।'
+                },
+                card_topup: {
+                    id: 'card_topup',
+                    name: '💳 Virtual Visa / Mastercard Top-Up',
+                    sub: 'Reload Any Virtual Card',
+                    inputLabel: 'Card Last 4 Digits / Registered Account Email *',
+                    inputPlaceholder: 'e.g. Last 4 Digits: 8890 or card@gmail.com',
+                    inputHint: 'আপনার কার্ডের শেষ ৪ ডিজিট বা কার্ড অ্যাকাউন্টের ইমেইল দিন।'
+                },
+                redotpay_load: {
+                    id: 'redotpay_load',
+                    name: '🔴 RedotPay Card Dollar Load',
+                    sub: 'Instant UID / Email Load',
+                    inputLabel: 'RedotPay UID or Registered Email *',
+                    inputPlaceholder: 'e.g. UID: 987654321 or user@gmail.com',
+                    inputHint: 'আপনার RedotPay অ্যাকাউন্টের UID বা ইমেইল দিন।'
+                },
+                payoneer: {
+                    id: 'payoneer',
+                    name: '🟠 Payoneer USD Top-Up',
+                    sub: 'Direct USD Transfer',
+                    inputLabel: 'Payoneer Account Email *',
+                    inputPlaceholder: 'e.g. yourname@gmail.com',
+                    inputHint: 'যে Payoneer ইমেইলে ডলার নিতে চান তা সঠিকভাবে লিখুন।'
+                },
+                wise: {
+                    id: 'wise',
+                    name: '🟢 Wise (TransferWise) USD',
+                    sub: 'Fast Wise Balance Load',
+                    inputLabel: 'Wise Account Email or Wisetag *',
+                    inputPlaceholder: 'e.g. yourname@gmail.com or @wisetag',
+                    inputHint: 'আপনার Wise অ্যাকাউন্টের ইমেইল বা Wisetag দিন।'
+                },
+                paypal: {
+                    id: 'paypal',
+                    name: '🔵 PayPal USD Balance',
+                    sub: 'Friends & Family / Goods',
+                    inputLabel: 'PayPal Account Email *',
+                    inputPlaceholder: 'e.g. yourname@gmail.com',
+                    inputHint: 'সঠিক PayPal ইমেইল অ্যাড্রেস দিন।'
+                },
+                skrill_neteller: {
+                    id: 'skrill_neteller',
+                    name: '🟣 Skrill / Neteller USD',
+                    sub: 'Instant Wallet Load',
+                    inputLabel: 'Skrill or Neteller Account Email *',
+                    inputPlaceholder: 'e.g. wallet@gmail.com (Mention Skrill/Neteller)',
+                    inputHint: 'আপনার Skrill বা Neteller অ্যাকাউন্ট ইমেইল দিন।'
+                },
+                bybit_bitget: {
+                    id: 'bybit_bitget',
+                    name: '⚫ Bybit / Bitget USDT',
+                    sub: 'Zero Fee UID Transfer',
+                    inputLabel: 'Bybit / Bitget UID or USDT Address *',
+                    inputPlaceholder: 'e.g. Bybit UID: 45892104',
+                    inputHint: 'আপনার Bybit বা Bitget UID অথবা ওয়ালেট অ্যাড্রেস দিন।'
+                }
+            };
+
+            const PAYMENT_ACCOUNTS = {
+                bkash: {
+                    name: 'bKash',
+                    number: '01907213466',
+                    label: 'bKash Personal Number (Send Money):',
+                    senderLabel: 'Sender bKash Number (11 Digits) *',
+                    senderPlaceholder: '01XXXXXXXXX',
+                    trxHint: 'bKash: ১০ অক্ষরের ইংরেজি বর্ণ ও সংখ্যার মিশ্রণ (যেমন: BGH72K9L1M)',
+                    trxPlaceholder: 'e.g. BGH72K9L1M'
+                },
+                nagad: {
+                    name: 'Nagad',
+                    number: '01907213466',
+                    label: 'Nagad Personal Number (Send Money):',
+                    senderLabel: 'Sender Nagad Number (11 Digits) *',
+                    senderPlaceholder: '01XXXXXXXXX',
+                    trxHint: 'Nagad: ৮ থেকে ১০ অক্ষরের ইংরেজি বর্ণ ও সংখ্যার কোড (যেমন: 72A9B8C1)',
+                    trxPlaceholder: 'e.g. 72A9B8C1'
+                },
+                rocket: {
+                    name: 'Rocket',
+                    number: '01311311085',
+                    label: 'Rocket Personal Number (Send Money):',
+                    senderLabel: 'Sender Rocket Number (11 Digits) *',
+                    senderPlaceholder: '01XXXXXXXXX',
+                    trxHint: 'Rocket: ১০ থেকে ১২ ডিজিটের শুধুমাত্র সংখ্যা (যেমন: 4829104829)',
+                    trxPlaceholder: 'e.g. 4829104829'
+                },
+                binance: {
+                    name: 'Binance Pay',
+                    number: '824939921',
+                    label: 'Binance Pay ID (Instant Transfer):',
+                    senderLabel: 'Your Binance Pay ID or Email *',
+                    senderPlaceholder: 'e.g. 123456789 or mail@gmail.com',
+                    trxHint: 'Binance Pay: ৯ থেকে ২০ অক্ষরের Order ID বা TxID',
+                    trxPlaceholder: 'e.g. 34829104829'
+                }
+            };
+
+            let state = {
+                mode: 'new', // 'new' or 'topup'
+                selectedCard: CARDS_DATA[0],
+                selectedSystemKey: 'binance',
+                usdAmount: 10,
+                paymentMethod: 'bkash'
+            };
+
+            function showToast(msg) {
+                const toast = document.getElementById('toast-msg');
+                toast.textContent = msg;
+                toast.style.display = 'block';
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(function() {
+                    toast.style.display = 'none';
+                }, 2600);
+            }
+
+            // Render Buy New Cards Grid
+            function renderCards() {
+                const grid = document.getElementById('cards-grid');
+                let html = '';
+                for (let i = 0; i < CARDS_DATA.length; i++) {
+                    const card = CARDS_DATA[i];
+                    const isSelected = state.selectedCard.id === card.id;
+                    let tagsHtml = '';
+                    for (let j = 0; j < card.tags.length; j++) {
+                        tagsHtml += '<span class="vcc-tag">' + card.tags[j] + '</span>';
+                    }
+
+                    html += `
+                        <div class="vcc-box clickable ${isSelected ? 'selected-card' : ''}" onclick="window.selectCard('${card.id}')">
+                            <div>
+                                <div class="vcc-visual ${card.grad}">
+                                    <div class="vcc-top">
+                                        <span class="vcc-badge">${card.badge}</span>
+                                        <span>${card.network}</span>
+                                    </div>
+                                    <div class="vcc-num">4532 •••• •••• 8910</div>
+                                    <div class="vcc-bottom">
+                                        <span>GLOBALCARD BD</span>
+                                        <span>12/29</span>
+                                    </div>
+                                </div>
+                                <div class="vcc-name">${card.name}</div>
+                                <div class="vcc-meta">${card.validity}</div>
+                                <div class="vcc-tags">${tagsHtml}</div>
+                            </div>
+                            <div class="vcc-footer">
+                                <span class="vcc-fee">Card Fee: ৳${card.feeBDT}</span>
+                                <button type="button" class="btn-select-card" onclick="event.stopPropagation(); window.selectCard('${card.id}', true)">
+                                    ${isSelected ? '✓ Selected' : 'Select / Order'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+                grid.innerHTML = html;
+            }
+
+            // Render Top-up Dollar Systems Grid (excluding Binance which is at top)
+            function renderDollarSystems() {
+                const binanceEl = document.getElementById('sys-binance');
+                if (state.selectedSystemKey === 'binance') {
+                    binanceEl.classList.add('active');
+                } else {
+                    binanceEl.classList.remove('active');
+                }
+
+                const grid = document.getElementById('dollar-systems-grid');
+                const keys = ['card_topup', 'redotpay_load', 'payoneer', 'wise', 'paypal', 'skrill_neteller', 'bybit_bitget'];
+                let html = '';
+
+                for (let i = 0; i < keys.length; i++) {
+                    const sys = DOLLAR_SYSTEMS[keys[i]];
+                    const isActive = state.selectedSystemKey === sys.id;
+                    html += `
+                        <button type="button" class="sys-card ${isActive ? 'active' : ''}" onclick="window.selectDollarSystem('${sys.id}')">
+                            <span class="sys-card-title">
+                                <span>${sys.name}</span>
+                                ${isActive ? '<span style="color:#34d399;">✓</span>' : ''}
+                            </span>
+                            <span class="sys-card-sub">${sys.sub}</span>
+                        </button>
+                    `;
+                }
+                grid.innerHTML = html;
+            }
+
+            // Update Dynamic Receiving Input Field based on Mode & Selected System
+            function updateDynamicReceivingField() {
+                const labelEl = document.getElementById('receiving-account-label');
+                const inputEl = document.getElementById('receiving-account-input');
+                const hintEl = document.getElementById('receiving-account-hint');
+                const errEl = document.getElementById('err-receiving-account');
+
+                inputEl.classList.remove('error-border', 'valid-border');
+                errEl.style.display = 'none';
+
+                if (state.mode === 'new') {
+                    labelEl.textContent = 'Delivery Email / WhatsApp Number (For New Card Details) *';
+                    inputEl.placeholder = 'e.g. yourname@gmail.com or 017XXXXXXXX';
+                    hintEl.textContent = 'নতুন কার্ডের নাম্বার, মেয়াদ ও CVV এই ইমেইল বা হোয়াটসঅ্যাপে পাঠানো হবে।';
+                } else {
+                    const sys = DOLLAR_SYSTEMS[state.selectedSystemKey];
+                    labelEl.textContent = sys.inputLabel;
+                    inputEl.placeholder = sys.inputPlaceholder;
+                    hintEl.textContent = sys.inputHint;
+                }
+            }
+
+            // Recalculate Prices
+            function updatePriceCalculation() {
+                const usd = Math.max(1, Number(state.usdAmount) || 0);
+                let totalBDT = 0;
+                let totalUSDT = 0;
+                let breakdown = '';
+
+                if (state.mode === 'new') {
+                    totalBDT = Math.round(usd * RATE_BDT + state.selectedCard.feeBDT);
+                    totalUSDT = (usd * USDT_RATE + state.selectedCard.feeUSDT).toFixed(2);
+                    breakdown = '$' + usd + ' × ' + RATE_BDT + ' BDT + ৳' + state.selectedCard.feeBDT + ' Card Fee';
+                    document.getElementById('selected-item-badge').textContent = 'New Card: ' + state.selectedCard.name;
+                } else {
+                    const sys = DOLLAR_SYSTEMS[state.selectedSystemKey];
+                    totalBDT = Math.round(usd * RATE_BDT);
+                    totalUSDT = (usd * USDT_RATE).toFixed(2);
+                    breakdown = '$' + usd + ' × ' + RATE_BDT + ' BDT (Zero Extra Fee)';
+                    document.getElementById('selected-item-badge').textContent = 'Top-Up: ' + sys.name;
+                }
+
+                document.getElementById('calc-breakdown-text').textContent = breakdown;
+                document.getElementById('total-bdt-text').textContent = '৳ ' + totalBDT.toLocaleString() + ' BDT';
+                document.getElementById('total-usdt-text').textContent = 'Or ' + totalUSDT + ' USDT';
+            }
+
+            // Switch Mode ('new' or 'topup')
+            window.setOrderMode = function(mode) {
+                state.mode = mode;
+                const tabNew = document.getElementById('tab-new-card');
+                const tabTopup = document.getElementById('tab-topup-card');
+                const newSec = document.getElementById('new-cards-section');
+                const topupSec = document.getElementById('topup-cards-section');
+
+                if (mode === 'new') {
+                    tabNew.classList.add('active');
+                    tabTopup.classList.remove('active');
+                    newSec.style.display = 'block';
+                    topupSec.style.display = 'none';
+                } else {
+                    tabTopup.classList.add('active');
+                    tabNew.classList.remove('active');
+                    newSec.style.display = 'none';
+                    topupSec.style.display = 'block';
+                    renderDollarSystems();
+                }
+                updateDynamicReceivingField();
+                updatePriceCalculation();
+            };
+
+            // Select New Card
+            window.selectCard = function(cardId, shouldScroll) {
+                const found = CARDS_DATA.find(function(c) { return c.id === cardId; });
+                if (found) {
+                    state.selectedCard = found;
+                    renderCards();
+                    updatePriceCalculation();
+                    showToast(found.name + ' Selected!');
+                    if (shouldScroll) {
+                        document.getElementById('checkout-section').scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            };
+
+            // Select Top-Up Dollar System
+            window.selectDollarSystem = function(sysKey) {
+                if (DOLLAR_SYSTEMS[sysKey]) {
+                    state.selectedSystemKey = sysKey;
+                    renderDollarSystems();
+                    updateDynamicReceivingField();
+                    updatePriceCalculation();
+                    showToast(DOLLAR_SYSTEMS[sysKey].name + ' Selected!');
+                }
+            };
+
+            // Set USD Preset
+            window.setUsdAmount = function(amount, btnEl) {
+                state.usdAmount = amount;
+                document.getElementById('custom-usd-input').value = amount;
+                const btns = document.querySelectorAll('#usd-presets .usd-btn');
+                btns.forEach(function(b) { b.classList.remove('active'); });
+                if (btnEl) btnEl.classList.add('active');
+                updatePriceCalculation();
+            };
+
+            // Handle Custom USD
+            window.handleCustomUsd = function(val) {
+                const num = parseFloat(val);
+                state.usdAmount = isNaN(num) ? 0 : num;
+                const btns = document.querySelectorAll('#usd-presets .usd-btn');
+                btns.forEach(function(b) {
+                    if (Number(b.textContent.replace('$', '')) === state.usdAmount) {
+                        b.classList.add('active');
+                    } else {
+                        b.classList.remove('active');
+                    }
+                });
+                updatePriceCalculation();
+            };
+
+            // Select Payment Method
+            window.selectPaymentMethod = function(methodKey) {
+                state.paymentMethod = methodKey;
+                const keys = ['bkash', 'nagad', 'rocket', 'binance'];
+                keys.forEach(function(k) {
+                    const el = document.getElementById('pm-' + k);
+                    if (k === methodKey) el.classList.add('active');
+                    else el.classList.remove('active');
+                });
+
+                const info = PAYMENT_ACCOUNTS[methodKey];
+                document.getElementById('pay-instruction-label').textContent = info.label;
+                document.getElementById('display-account-number').textContent = info.number;
+                document.getElementById('sender-label').textContent = info.senderLabel;
+                document.getElementById('sender-number').placeholder = info.senderPlaceholder;
+                document.getElementById('trx-hint').textContent = info.trxHint;
+                document.getElementById('trx-id').placeholder = info.trxPlaceholder;
+
+                if (document.getElementById('sender-number').value.trim()) window.liveValidateSender();
+                if (document.getElementById('trx-id').value.trim()) window.liveValidateTrx();
+            };
+
+            // Copy Account Number
+            window.copyAccountNumber = function() {
+                const num = PAYMENT_ACCOUNTS[state.paymentMethod].number;
+                const temp = document.createElement('textarea');
+                temp.value = num;
+                document.body.appendChild(temp);
+                temp.select();
+                try {
+                    document.execCommand('copy');
+                    const btn = document.getElementById('copy-account-btn');
+                    btn.textContent = '✅ Copied!';
+                    showToast('Copied: ' + num);
+                    setTimeout(function() {
+                        btn.textContent = '📋 Copy Number';
+                    }, 2000);
+                } catch (e) {
+                    showToast('Number: ' + num);
+                }
+                document.body.removeChild(temp);
+            };
+
+            // Anti-Spam & Dummy Pattern Detection
+            function isFakePattern(str) {
+                const clean = str.toUpperCase().replace(/\s+/g, '');
+                if (/^(.)\1+$/.test(clean)) return true;
+                if (/(.)\1{5,}/.test(clean)) return true;
+                const seqs = ['01234567890123456789', '98765432109876543210', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'QWERTYUIOPASDFGHJKLZXCVBNM'];
+                for (let i = 0; i < seqs.length; i++) {
+                    if (clean.length >= 6 && seqs[i].indexOf(clean) !== -1) return true;
+                }
+                const badWords = ['TEST', 'FAKE', 'DEMO', 'ADMIN', 'QWERTY', 'ASDF', 'ABCD', '123456', '000000', 'NULL'];
+                for (let i = 0; i < badWords.length; i++) {
+                    if (clean.indexOf(badWords[i]) !== -1) return true;
+                }
+                return false;
+            }
+
+            // Validate Sender Account
+            function validateSender() {
+                const input = document.getElementById('sender-number');
+                const errEl = document.getElementById('err-sender');
+                const val = input.value.trim();
+
+                if (!val) {
+                    setFieldError(input, errEl, 'প্রেরকের নাম্বার বা আইডি দিন।');
+                    return false;
+                }
+
+                if (state.paymentMethod === 'binance') {
+                    const isPayId = /^[0-9]{8,12}$/.test(val);
+                    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+                    if ((!isPayId && !isEmail) || (isPayId && isFakePattern(val))) {
+                        setFieldError(input, errEl, 'সঠিক Binance Pay ID (৮-১২ ডিজিট) অথবা ইমেইল দিন।');
+                        return false;
+                    }
+                } else {
+                    const phone = val.replace(/[\s-]/g, '');
+                    if (!/^01[3-9][0-9]{8}$/.test(phone) || isFakePattern(phone.slice(3))) {
+                        setFieldError(input, errEl, 'সঠিক ১১ ডিজিটের বাংলাদেশি মোবাইল নাম্বার দিন (013-019 দিয়ে শুরু)।');
+                        return false;
+                    }
+                }
+
+                clearFieldError(input, errEl);
+                return true;
+            }
+
+            // Validate Transaction ID (TrxID)
+            function validateTrx() {
+                const input = document.getElementById('trx-id');
+                const errEl = document.getElementById('err-trx');
+                const trx = input.value.trim().toUpperCase();
+                input.value = trx;
+
+                if (!trx) {
+                    setFieldError(input, errEl, 'ট্রানজেকশন আইডি (TrxID) লিখুন।');
+                    return false;
+                }
+
+                // Duplicate Check
+                const usedTrx = JSON.parse(localStorage.getItem('globalcard_bd_used_trx') || '[]');
+                if (usedTrx.indexOf(trx) !== -1) {
+                    setFieldError(input, errEl, 'এই TrxID ইতিমধ্যে ব্যবহার করা হয়েছে! নতুন পেমেন্টের TrxID দিন।');
+                    return false;
+                }
+
+                // Fake Check
+                if (isFakePattern(trx)) {
+                    setFieldError(input, errEl, 'আবোল-তাবোল বা ভুয়া TrxID গ্রহণযোগ্য নয়! সঠিক TrxID দিন।');
+                    return false;
+                }
+
+                // Method Specific Regex
+                if (state.paymentMethod === 'bkash') {
+                    if (!/^[A-Z0-9]{10}$/.test(trx) || !/[A-Z]/.test(trx) || !/[0-9]/.test(trx)) {
+                        setFieldError(input, errEl, 'ভুল bKash TrxID! এটি অবশ্যই ১০ অক্ষরের ইংরেজি বর্ণ ও সংখ্যার মিশ্রণ হতে হবে (যেমন: BGH72K9L1M)।');
+                        return false;
+                    }
+                } else if (state.paymentMethod === 'nagad') {
+                    if (!/^[A-Z0-9]{8,10}$/.test(trx) || !/[A-Z]/.test(trx) || !/[0-9]/.test(trx)) {
+                        setFieldError(input, errEl, 'ভুল Nagad TrxID! এটি ৮ থেকে ১০ অক্ষরের ইংরেজি বর্ণ ও সংখ্যার কোড হতে হবে।');
+                        return false;
+                    }
+                } else if (state.paymentMethod === 'rocket') {
+                    if (!/^[0-9]{10,12}$/.test(trx)) {
+                        setFieldError(input, errEl, 'ভুল Rocket TrxID! রকেটের TrxID ১০ থেকে ১২ ডিজিটের শুধু সংখ্যা হতে হবে।');
+                        return false;
+                    }
+                } else if (state.paymentMethod === 'binance') {
+                    if (!/^[A-Z0-9]{9,20}$/.test(trx)) {
+                        setFieldError(input, errEl, 'ভুল Binance ID! ৯ থেকে ২০ অক্ষরের সঠিক Order ID বা TxID দিন।');
+                        return false;
+                    }
+                }
+
+                clearFieldError(input, errEl);
+                return true;
+            }
+
+            function setFieldError(input, errEl, msg) {
+                input.classList.remove('valid-border');
+                input.classList.add('error-border');
+                errEl.textContent = msg;
+                errEl.style.display = 'block';
+            }
+
+            function clearFieldError(input, errEl) {
+                input.classList.remove('error-border');
+                input.classList.add('valid-border');
+                errEl.style.display = 'none';
+            }
+
+            window.liveValidateSender = validateSender;
+            window.liveValidateTrx = validateTrx;
+
+            // Form Submit Handler
+            document.getElementById('checkout-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                let isValid = true;
+
+                if (!state.usdAmount || state.usdAmount < 5) {
+                    showToast('Minimum order amount is $5 USD!');
+                    document.getElementById('custom-usd-input').focus();
+                    return;
+                }
+
+                // Validate Receiving Account / Delivery Info
+                const recInput = document.getElementById('receiving-account-input');
+                const errRec = document.getElementById('err-receiving-account');
+                if (recInput.value.trim().length < 4) {
+                    setFieldError(recInput, errRec, 'অনুগ্রহ করে সঠিক রিসিভিং অ্যাকাউন্ট / ডেলিভারি তথ্য দিন।');
+                    isValid = false;
+                } else {
+                    clearFieldError(recInput, errRec);
+                }
+
+                // Validate Name
+                const nameInput = document.getElementById('cust-name');
+                const errName = document.getElementById('err-cust-name');
+                if (nameInput.value.trim().length < 2) {
+                    setFieldError(nameInput, errName, 'আপনার পূর্ণ নাম লিখুন।');
+                    isValid = false;
+                } else {
+                    clearFieldError(nameInput, errName);
+                }
+
+                // Validate Contact
+                const contactInput = document.getElementById('cust-contact');
+                const errContact = document.getElementById('err-cust-contact');
+                if (contactInput.value.trim().length < 5) {
+                    setFieldError(contactInput, errContact, 'আপনার WhatsApp নাম্বার বা Telegram দিন।');
+                    isValid = false;
+                } else {
+                    clearFieldError(contactInput, errContact);
+                }
+
+                if (!validateSender()) isValid = false;
+                if (!validateTrx()) isValid = false;
+
+                if (!isValid) {
+                    showToast('অনুগ্রহ করে লাল চিহ্নিত ভুল তথ্যগুলো ঠিক করুন!');
+                    return;
+                }
+
+                // Save TrxID to prevent reuse
+                const finalTrx = document.getElementById('trx-id').value.trim().toUpperCase();
+                const usedTrx = JSON.parse(localStorage.getItem('globalcard_bd_used_trx') || '[]');
+                usedTrx.push(finalTrx);
+                localStorage.setItem('globalcard_bd_used_trx', JSON.stringify(usedTrx));
+
+                // Prepare Order Summary
+                const orderId = '#GC-' + Math.floor(1000 + Math.random() * 9000);
+                const serviceTitle = state.mode === 'new'
+                    ? ('New Card: ' + state.selectedCard.name)
+                    : ('Dollar Top-Up: ' + DOLLAR_SYSTEMS[state.selectedSystemKey].name);
+                const receivingVal = recInput.value.trim();
+                const totalBdtText = document.getElementById('total-bdt-text').textContent;
+                const totalUsdtText = document.getElementById('total-usdt-text').textContent.replace('Or ', '');
+                const payName = PAYMENT_ACCOUNTS[state.paymentMethod].name;
+                const senderVal = document.getElementById('sender-number').value.trim();
+                const custNameVal = nameInput.value.trim();
+                const custContactVal = contactInput.value.trim();
+
+                document.getElementById('modal-order-id').textContent = orderId;
+                document.getElementById('modal-summary-content').innerHTML =
+                    '<strong>Service:</strong> ' + serviceTitle + '<br>' +
+                    '<strong>Receiving Account:</strong> <span style="color:#6ee7b7;font-weight:700;">' + receivingVal + '</span><br>' +
+                    '<strong>Dollar Amount:</strong> $' + state.usdAmount + ' USD<br>' +
+                    '<strong>Payable:</strong> ' + totalBdtText + ' (' + totalUsdtText + ')<br>' +
+                    '<strong>Method:</strong> ' + payName + '<br>' +
+                    '<strong>Sender:</strong> ' + senderVal + '<br>' +
+                    '<strong>TrxID:</strong> <span style="color:#fbbf24;font-family:monospace;font-weight:700;">' + finalTrx + '</span><br>' +
+                    '<strong>Contact:</strong> ' + custContactVal;
+
+                const waText =
+                    'Hello GlobalCard BD Support! Please verify my payment:\n\n' +
+                    '*Status:* Payment Under Verification (Pending)\n' +
+                    '*Order ID:* ' + orderId + '\n' +
+                    '*Service:* ' + serviceTitle + '\n' +
+                    '*Receiving Account:* ' + receivingVal + '\n' +
+                    '*Amount:* $' + state.usdAmount + ' USD\n' +
+                    '*Paid:* ' + totalBdtText + ' / ' + totalUsdtText + '\n' +
+                    '*Payment Method:* ' + payName + '\n' +
+                    '*Sender:* ' + senderVal + '\n' +
+                    '*TrxID:* ' + finalTrx + '\n' +
+                    '*Customer Name:* ' + custNameVal + '\n' +
+                    '*Contact:* ' + custContactVal + '\n\n' +
+                    'Please check TrxID and complete my order.';
+
+                document.getElementById('modal-wa-link').href = 'https://wa.me/8801907213466?text=' + encodeURIComponent(waText);
+                document.getElementById('verification-modal').style.display = 'flex';
+            });
+
+            window.closeModal = function() {
+                document.getElementById('verification-modal').style.display = 'none';
+                document.getElementById('trx-id').value = '';
+            };
+
+            // Initialize UI
+            renderCards();
+            renderDollarSystems();
+            updateDynamicReceivingField();
+            updatePriceCalculation();
+        })();
+    </script>
+</body>
+</html>
